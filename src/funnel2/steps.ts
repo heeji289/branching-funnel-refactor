@@ -12,3 +12,12 @@ type Context = {
 export type FunnelState = {
   [K in StepId]: {step: K; context: Context[K]};
 }[StepId];
+
+// 완료 시 모인 결과.
+export type RegionResult =
+  | {sido: string}
+  | {sido: string; district: string}
+  | {sido: string; city: string}
+  | {sido: string; city: string; gu: string};
+
+export const INITIAL: FunnelState = {step: 'sido', context: {}};

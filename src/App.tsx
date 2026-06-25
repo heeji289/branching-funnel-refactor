@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import type { RegionForm } from './funnel/form';
-import { RegionFunnel } from './funnel/ui/RegionFunnel';
+import {useState} from 'react';
+import {RegionFunnel} from './funnel2/RegionFunnel';
+import type {RegionResult} from './funnel2/steps';
 
 export default function App() {
-  const [result, setResult] = useState<RegionForm | null>(null);
+  const [result, setResult] = useState<RegionResult | null>(null);
   const [round, setRound] = useState(0);
 
   const restart = () => {
@@ -14,7 +14,7 @@ export default function App() {
   return (
     <div className='h-[100dvh] bg-app-bg'>
       {result ? (
-        <Summary form={result} onRestart={restart} />
+        <Summary result={result} onRestart={restart} />
       ) : (
         <RegionFunnel key={round} onComplete={setResult} onExit={() => {}} />
       )}
@@ -22,17 +22,19 @@ export default function App() {
   );
 }
 
-// 퍼널이 모은 form 을 그대로 보여준다 — 서버 전송 없이 결과만 확인하는 데모용.
 function Summary({
-  form,
+  result,
   onRestart,
 }: {
-  form: RegionForm;
+  result: RegionResult;
   onRestart: () => void;
 }) {
-  const path = [form.sido, form.city, form.district, form.gu].filter(
-    (v): v is string => Boolean(v),
-  );
+  const path = [
+    result.sido,
+    'city' in result ? result.city : undefined,
+    'district' in result ? result.district : undefined,
+    'gu' in result ? result.gu : undefined,
+  ].filter((v): v is string => Boolean(v));
 
   return (
     <div className='flex h-full flex-col px-5 pb-8 pt-14 text-app-fg'>
@@ -41,7 +43,7 @@ function Summary({
       <p className='text-lg text-app-text'>{path.join(' ')}</p>
 
       <pre className='mt-6 overflow-auto rounded-lg bg-app-surface p-4 text-xs text-app-muted'>
-        {JSON.stringify(form, null, 2)}
+        {JSON.stringify(result, null, 2)}
       </pre>
 
       <div className='mt-auto'>
